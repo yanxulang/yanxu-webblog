@@ -3,12 +3,12 @@
 [![CI](https://github.com/yanxulang/yanxu-webblog/actions/workflows/ci.yml/badge.svg)](https://github.com/yanxulang/yanxu-webblog/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-这是言枢 0.2 与言标的完整参考项目。它展示配置化应用、命名路由、反向 URL、路由组、模板继承、自动转义、自定义 404、JSON/言据 API、静态文件和无端口集成测试。
+这是言枢 1.0 与言标的完整参考项目。它展示配置化应用、命名路由、反向 URL、路由组、模板继承、自动转义、自定义 404、JSON/言据 API、静态文件和无端口集成测试。
 
 在自己的项目中使用言枢，只需：
 
 ```sh
-yanbao add web --version '^0.2'
+yanbao add web --version '^1.0'
 ```
 
 ## 运行
@@ -19,7 +19,7 @@ yanbao install --manifest-path yanxu-webblog
 yanbao run --manifest-path yanxu-webblog
 ```
 
-项目通过 Git `main + ^0.2`使用已发布的言枢 0.2，`言序.lock`固定经过验证的精确修订；普通克隆后即可由言包复现依赖。
+项目固定依赖已发布的言枢 `v1.0.1`（`^1.0`）与言据 `v1.2.0`（`^1.2`），`言序.lock` 固定经过验证的精确修订；普通克隆后即可由言序/言包复现依赖。
 
 默认地址为[http://127.0.0.1:8787](http://127.0.0.1:8787)。可用清单允许的环境变量调整地址：
 
@@ -97,4 +97,4 @@ yanxu-language-new/target/debug/yanxu 试 yanxu-webblog/tests --并发 1 --json
 
 言枢开发服务器仍为串行 HTTP/1.1、一连接一请求模型。默认安全首部和静态路径防护不是生产认证；TLS、并发、速率限制、认证授权、CSRF、日志、指标和优雅关闭仍需独立实现或由成熟前置系统承担。
 
-详细说明见[教程](docs/tutorial.md)、[项目结构](docs/project-structure.md)和[运行与部署](docs/running-and-deployment.md)。当前版本为`0.2.1`；清单格式 2 将`templates`与`static`声明为 YXB 资源。
+详细说明见[教程](docs/tutorial.md)、[项目结构](docs/project-structure.md)和[运行与部署](docs/running-and-deployment.md)。当前版本为`1.0.0`；清单格式 2 将`templates`与`static`声明为 YXB 资源。

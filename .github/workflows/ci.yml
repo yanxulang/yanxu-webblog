@@ -15,19 +15,22 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
         with:
           repository: YanXuLang/yanxu
-          path: .yanxu
-          ref: e528542112b800989c9492492882e8adffc35c0c # yanxu 1.1.6
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
-        with:
-          repository: YanXuLang/yanbao
-          path: .yanbao
-          ref: 559585a2c5b0a9005884ac2b5651875d0d639f53 # yanbao 0.2.1
-      - name: Build Yanxu 1.1.6
-        run: cargo build --manifest-path .yanxu/Cargo.toml --locked --bin yanxu
-      - name: Resolve, check and test
+          path: .yanxu/toolchain
+          ref: 9fbd265b28187ef76e6d927cccc3fe7adef1248d # yanxu 1.1.21
+      - name: Build Yanxu 1.1.21
+        env:
+          YANXU_BUILD_SHA: 9fbd265b28187ef76e6d927cccc3fe7adef1248d
+        run: cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu
+      - name: Resolve, check, test and build
+        shell: bash
         run: |
-          chmod +x .yanbao/yanbao
-          YANXU_BIN="$GITHUB_WORKSPACE/.yanxu/target/debug/yanxu" .yanbao/yanbao install --manifest-path .
-          .yanxu/target/debug/yanxu 查 src/主.yx
-          .yanxu/target/debug/yanxu 试 tests --并发 1 --json
-          YANXU_BIN="$GITHUB_WORKSPACE/.yanxu/target/debug/yanxu" .yanbao/yanbao build --manifest-path . --release
+          set -euo pipefail
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
+          export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
+          "$yanxu" 包 .
+          "$yanxu" 查 src/主.yx
+          "$yanxu" 查 tests/集成.yx
+          "$yanxu" 试 tests --并发 1 --超时 30000 --json > "$RUNNER_TEMP/tests.json"
+          jq -e '.summary.failed == 0 and .summary.timedOut == 0 and .summary.passed >= 1' "$RUNNER_TEMP/tests.json"
+          "$yanxu" 编 . --release -o "$RUNNER_TEMP/yanxu-webblog.yxb"
+          test -s "$RUNNER_TEMP/yanxu-webblog.yxb"

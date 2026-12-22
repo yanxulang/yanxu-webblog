@@ -1,16 +1,16 @@
 [包]
 格式 = 2
 名称 = "yanxu-webblog"
-版本 = "0.2.1"
-言序 = ">=1.1.6"
+版本 = "1.0.0"
+言序 = ">=1.1.12"
 入口 = "src/主.yx"
 说明 = "使用言枢与言标构建的完整博客参考项目"
 许可 = "MIT"
 作者 = ["言序团队"]
 
 [依赖]
-yanxu-web = { git = "https://github.com/yanxulang/yanxu-web.git", 修订 = "main", 版 = "^0.2" }
-言据 = { git = "https://github.com/yanxulang/yanju.git", 修订 = "main", 版 = "^1" }
+yanxu-web = { git = "https://github.com/yanxulang/yanxu-web.git", 修订 = "v1.0.1", 版 = "^1.0" }
+言据 = { git = "https://github.com/yanxulang/yanju.git", 修订 = "v1.2.0", 版 = "^1.2" }
 
 [权限]
 文件 = ["."]

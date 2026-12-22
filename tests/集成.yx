@@ -43,7 +43,7 @@
 定 言据响应 为 客户端.取（「/api/posts.yj」）；
 定 言据值：列 为 言据.解析列（字节.转文字（言据响应.正文））；
 测试.相等（长度（言据值），2）；
-测试.相等（言据响应.首部值（「content-type」），「application/vnd.yanxu.yanju; charset=utf-8」）；
+测试.相等（言据响应.首部值（「content-type」），「application/vnd.yanxu.yanju; version=1; charset=utf-8」）；
 
 定 静态响应 为 客户端.取（「/static/app.css」）；
 测试.相等（静态响应.状态码，200）；
