@@ -296,4 +296,35 @@
       closeSearch();
     }
   });
+
+  // 本地开发预览（yanjian server --watch）自动热重载：仅在 localhost/127.0.0.1 启用，静态托管遇 404 自动停止
+  var host = window.location && window.location.hostname;
+  if (host === "127.0.0.1" || host === "localhost" || host === "::1" || host === "[::1]") {
+    var liveVersion = null;
+    var reloadTimer = null;
+    var pollReload = function () {
+      window
+        .fetch("/__yanjian_reload", { cache: "no-store" })
+        .then(function (resp) {
+          if (!resp.ok) {
+            if (reloadTimer) window.clearInterval(reloadTimer);
+            return null;
+          }
+          return resp.json();
+        })
+        .then(function (data) {
+          if (!data || typeof data.version !== "number") return;
+          if (liveVersion === null) {
+            liveVersion = data.version;
+          } else if (data.version !== liveVersion) {
+            window.location.reload();
+          }
+        })
+        .catch(function () {
+          // 忽略瞬时重启期间的连接错误
+        });
+    };
+    pollReload();
+    reloadTimer = window.setInterval(pollReload, 900);
+  }
 })();

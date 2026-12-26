@@ -1,0 +1,117 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: 构建独立 CLI / ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            runner: ubuntu-24.04
+            archive: tar.gz
+          - target: aarch64-unknown-linux-gnu
+            runner: ubuntu-24.04-arm
+            archive: tar.gz
+          - target: x86_64-apple-darwin
+            runner: macos-15-intel
+            archive: tar.gz
+          - target: aarch64-apple-darwin
+            runner: macos-15
+            archive: tar.gz
+          - target: x86_64-pc-windows-msvc
+            runner: windows-2025
+            archive: zip
+          - target: aarch64-pc-windows-msvc
+            runner: windows-11-arm
+            archive: zip
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          repository: YanXuLang/yanxu
+          path: .yanxu/toolchain
+          ref: main
+      - name: 构建言序与精简运行时
+        shell: bash
+        run: |
+          set -euo pipefail
+          YANXU_BUILD_SHA="$(git -C .yanxu/toolchain rev-parse HEAD)" \
+            cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu --bin yanxu-runtime
+      - name: 编译独立 yanjian 并打包校验
+        shell: bash
+        run: |
+          set -euo pipefail
+          suffix=""
+          if [[ "$RUNNER_OS" == "Windows" ]]; then suffix=".exe"; fi
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu$suffix"
+          export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
+          "$yanxu" 包 锁 .
+
+          stage="$RUNNER_TEMP/release-stage"
+          dist="$RUNNER_TEMP/release-dist"
+          rm -rf "$stage" "$dist"
+          mkdir -p "$stage" "$dist"
+
+          bin="$stage/yanjian$suffix"
+          "$yanxu" 编 . --release --standalone -o "$bin"
+
+          # 外部目录冒烟验证
+          smoke="$RUNNER_TEMP/smoke-blog"
+          rm -rf "$smoke"
+          "$bin" init "$smoke" --title "Release Smoke"
+          "$bin" generate --site "$smoke" --clean
+          test -s "$smoke/public/index.html"
+          rm -rf "$smoke"
+
+          asset_base="yanjian-${{ matrix.target }}"
+          if [[ "${{ matrix.archive }}" == "tar.gz" ]]; then
+            tar -C "$stage" -czf "$dist/$asset_base.tar.gz" "yanjian$suffix"
+            asset="$asset_base.tar.gz"
+          else
+            (cd "$stage" && powershell -NoProfile -Command "Compress-Archive -Path 'yanjian.exe' -DestinationPath '$dist/$asset_base.zip'")
+            asset="$asset_base.zip"
+          fi
+
+          if command -v sha256sum >/dev/null 2>&1; then
+            (cd "$dist" && sha256sum "$asset" > "$asset_base.sha256")
+          else
+            (cd "$dist" && shasum -a 256 "$asset" > "$asset_base.sha256")
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yanjian-${{ matrix.target }}
+          path: ${{ runner.temp }}/release-dist/*
+
+  publish:
+    name: 发布 GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: 汇总校验文件并发布
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd dist && cat *.sha256 > SHA256SUMS.txt)
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "言笺（yanxu-webblog）${GITHUB_REF_NAME}" \
+            --generate-notes

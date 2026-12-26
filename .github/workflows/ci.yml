@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   verify:
-    name: 纯言序静态博客系统质量门禁
+    name: 纯言序静态博客系统与独立 CLI 质量门禁
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -18,12 +18,12 @@ jobs:
         with:
           repository: YanXuLang/yanxu
           path: .yanxu/toolchain
-          ref: v1.2.1
-      - name: 构建言序 1.2.1
+          ref: main
+      - name: 构建言序与精简独立运行时（yanxu + yanxu-runtime）
         shell: bash
         run: |
           YANXU_BUILD_SHA="$(git -C .yanxu/toolchain rev-parse HEAD)" \
-            cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu
+            cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu --bin yanxu-runtime
       - name: 校验清单、格式、类型与锁文件
         shell: bash
         run: |
@@ -44,32 +44,58 @@ jobs:
           export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
           "$yanxu" 试 tests --并发 1 --超时 30000 --json > "$RUNNER_TEMP/tests.json"
           cat "$RUNNER_TEMP/tests.json"
-          jq -e '.summary.failed == 0 and .summary.timedOut == 0 and .summary.passed == 4' "$RUNNER_TEMP/tests.json"
-      - name: 构建 Release 字节码并验证端到端 CLI
+          jq -e '.summary.failed == 0 and .summary.timedOut == 0 and .summary.passed == 5' "$RUNNER_TEMP/tests.json"
+      - name: 构建独立可执行 yanjian CLI 并验证外部目录零依赖端到端闭环
         shell: bash
         run: |
           set -euo pipefail
           yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
           export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
-          "$yanxu" 编 . --release -o "$RUNNER_TEMP/yanjian.yxb"
-          test -s "$RUNNER_TEMP/yanjian.yxb"
+          yanjian="$RUNNER_TEMP/bin/yanjian"
+          "$yanxu" 编 . --release --standalone -o "$yanjian"
+          test -x "$yanjian"
+          ls -lh "$yanjian"
 
-          "$yanxu" 行 "$RUNNER_TEMP/yanjian.yxb" -- list
-          "$yanxu" 行 "$RUNNER_TEMP/yanjian.yxb" -- generate --clean
+          "$yanjian" list
+          "$yanjian" generate --clean
           for out in public/index.html public/page/2/index.html public/archives/index.html \
             public/categories/index.html public/tags/index.html public/about/index.html \
             public/404.html public/atom.xml public/sitemap.xml public/search.json \
             public/api/posts.json public/api/posts.yj public/static/theme.css public/static/site.js; do
             test -s "$out"
           done
-
-          rm -rf .yanxu/e2e-site
-          "$yanxu" 行 "$RUNNER_TEMP/yanjian.yxb" -- init .yanxu/e2e-site --title "CI 验证博客"
-          "$yanxu" 行 "$RUNNER_TEMP/yanjian.yxb" -- new "CI 自动测试文" --site .yanxu/e2e-site --format yj
-          "$yanxu" 行 "$RUNNER_TEMP/yanjian.yxb" -- generate --site .yanxu/e2e-site --clean
-          test -s .yanxu/e2e-site/public/index.html
-          test -s .yanxu/e2e-site/public/atom.xml
-          test -s .yanxu/e2e-site/public/api/posts.yj
-          rm -rf .yanxu/e2e-site
-          "$yanxu" 行 "$RUNNER_TEMP/yanjian.yxb" -- clean
+          "$yanjian" clean
           test ! -e public
+
+          # 脱离源码仓库，在完全空白的外部目录验证：
+          # 1. 文件 = ["*"] 任意路径权限
+          # 2. 内置标准资源提取 themes/xuan
+          # 3. 最大步数 = 0 无上限静态生成与监听热重载预览
+          outside_dir="$RUNNER_TEMP/outside-workspace"
+          rm -rf "$outside_dir"
+          mkdir -p "$outside_dir"
+          (
+            cd "$outside_dir"
+            "$yanjian" init ./my-blog --title "独立命令验证站"
+            test -s ./my-blog/themes/xuan/templates/index.yb.html
+            test -s ./my-blog/themes/xuan/static/site.js
+            "$yanjian" new "独立命令第一篇" --site ./my-blog --format yj
+            "$yanjian" generate --site ./my-blog --clean
+            test -s ./my-blog/public/index.html
+            test -s ./my-blog/public/atom.xml
+            test -s ./my-blog/public/api/posts.yj
+            "$yanjian" list --site ./my-blog | grep -Fq "独立命令第一篇"
+
+            # 启动 --watch --once 验证 /__yanjian_reload 热重载端点
+            "$yanjian" server --site ./my-blog --no-build --watch --once --addr 127.0.0.1:18789 > "$RUNNER_TEMP/watch.log" 2>&1 &
+            srv_pid=$!
+            for _ in $(seq 1 30); do
+              if curl -fsS http://127.0.0.1:18789/__yanjian_reload > "$RUNNER_TEMP/reload.json" 2>/dev/null; then
+                break
+              fi
+              sleep 0.2
+            done
+            wait "$srv_pid"
+            jq -e '.version == 1' "$RUNNER_TEMP/reload.json" >/dev/null
+          )
+          rm -rf "$outside_dir"
