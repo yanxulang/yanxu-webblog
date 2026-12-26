@@ -82,7 +82,7 @@
 终
 
 法 渲染头部资源（作者：文，站点名：文，图标地址：文，订阅地址：文，样式地址：文） 则
-    归 言枢.言标.信任HTML（文字.联结（【「<meta name="author" content="」，XML转义（作者），「">\n<meta name="generator" content="yanxu-webblog 2.0.0 (言笺)">\n<link rel="icon" type="image/svg+xml" href="」，XML转义（图标地址），「">\n<link rel="alternate" type="application/atom+xml" title="」，XML转义（站点名），「 Atom Feed" href="」，XML转义（订阅地址），「">\n<link rel="stylesheet" href="」，XML转义（样式地址），「">」】，「」））；
+    归 言枢.言标.信任HTML（文字.联结（【「<meta name="author" content="」，XML转义（作者），「">\n<meta name="generator" content="yanxu-webblog 2.1.0 (言笺)">\n<link rel="icon" type="image/svg+xml" href="」，XML转义（图标地址），「">\n<link rel="alternate" type="application/atom+xml" title="」，XML转义（站点名），「 Atom Feed" href="」，XML转义（订阅地址），「">\n<link rel="stylesheet" href="」，XML转义（样式地址），「">」】，「」））；
 终
 
 法 渲染品牌片段（首页地址：文，站点名：文，副标题：文） 则

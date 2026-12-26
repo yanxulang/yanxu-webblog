@@ -8,7 +8,7 @@
 
 引「标准:文字」为 文字；
 
-引「文件工具.yx」取 有键，确保目录，写入文本文件，复制目录树，规范别名；
+引「文件工具.yx」取 确保目录，写入文本文件，复制目录树，从内置资源提取目录，规范别名；
 
 法 当前日期串（）：典 则
     定 此刻 为 言时.当前（言时.系统时钟（），言时.东八区（））；
@@ -127,15 +127,19 @@
     定 配置内容：文 为 （言据.美化（配置对象） 加 「\n」）；
     写入文本文件（路径库.合并（目标目录，「博客.yj」），配置内容）；
     定 时刻：典 为 当前日期串（）；
-    定 首篇内容：文 为 （文字.联结（【「---」，（「title: 你好，」 加 名称），（「date: 」 加 时刻【「全」】），「slug: hello-yanjian」，「category: 随笔」，「tags: [言序, 静态博客]」，「pinned: true」，「summary: 这是你的第一篇言笺静态博客文章。运行 generate 即可输出完整静态站点。」，「---」，「」，「## 欢迎来到言笺」，「」，「这篇文章写在 `source/_posts/` 目录下，经由 **言章** 渲染为安全 HTML，并自动提取目录与站内搜索索引。」，「」，「## 常用命令」，「」，「```sh」，「yanbao run -- new "第二篇文章" --tags "记录,技术"」，「yanbao run -- generate --clean」，「yanbao run -- server」，「```」】，「\n」） 加 「\n」）；
+    定 首篇内容：文 为 （文字.联结（【「---」，（「title: 你好，」 加 名称），（「date: 」 加 时刻【「全」】），「slug: hello-yanjian」，「category: 随笔」，「tags: [言序, 静态博客]」，「pinned: true」，「summary: 这是你的第一篇言笺静态博客文章。运行 generate 即可输出完整静态站点。」，「---」，「」，「## 欢迎来到言笺」，「」，「这篇文章写在 `source/_posts/` 目录下，经由 **言章** 渲染为安全 HTML，并自动提取目录与站内搜索索引。」，「」，「## 常用命令」，「」，「```sh」，「yanjian new "第二篇文章" --tags "记录,技术"」，「yanjian generate --clean」，「yanjian server --watch」，「```」】，「\n」） 加 「\n」）；
     写入文本文件（路径库.合并（目标目录，（（「source/_posts/」 加 时刻【「日」】） 加 「-hello-yanjian.md」）），首篇内容）；
     定 关于页：文 为 （文字.联结（【「---」，「title: 关于」，「summary: 关于这个静态博客与作者。」，「---」，「」，（（「欢迎来到 **」 加 名称） 加 「**。这里基于纯言序静态博客系统 `yanxu-webblog` 构建，部署零运行时依赖。」）】，「\n」） 加 「\n」）；
     写入文本文件（路径库.合并（目标目录，「source/about/index.md」），关于页）；
+    定 目标主题目录：文 为 路径库.合并（目标目录，「themes」）；
     令 已复制主题文件：数 为 0；
-    若 文件.存在（主题来源目录） 则
-        置 已复制主题文件 为 复制目录树（主题来源目录，路径库.合并（目标目录，「themes」））；
+    若 （（主题来源目录 不等于 「」） 且 文件.存在（主题来源目录）） 则
+        置 已复制主题文件 为 复制目录树（主题来源目录，目标主题目录）；
     终
-    定 部署模板：文 为 （文字.联结（【「name: Deploy Static Blog to GitHub Pages」，「on:」，「  push:」，「    branches: [main]」，「  workflow_dispatch:」，「permissions:」，「  contents: read」，「  pages: write」，「  id-token: write」，「jobs:」，「  deploy:」，「    environment:」，「      name: github-pages」，「      url: ${{ steps.deployment.outputs.page_url }}」，「    runs-on: ubuntu-latest」，「    steps:」，「      - uses: actions/checkout@v4」，「      - name: Install Yanxu & Yanbao」，「        run: |」，「          curl -fsSL https://get.yanxu.dev | sh」，「          curl -fsSL https://get.yanxu.dev/yanbao | sh」，「          echo "$HOME/.local/bin" >> "$GITHUB_PATH"」，「      - name: Generate static blog」，「        run: yanbao run -- generate --clean」，「      - uses: actions/configure-pages@v5」，「      - uses: actions/upload-pages-artifact@v3」，「        with:」，「          path: public」，「      - id: deployment」，「        uses: actions/deploy-pages@v4」】，「\n」） 加 「\n」）；
+    若 （已复制主题文件 等于 0） 则
+        置 已复制主题文件 为 从内置资源提取目录（「themes」，目标主题目录）；
+    终
+    定 部署模板：文 为 （文字.联结（【「name: Deploy Static Blog to GitHub Pages」，「on:」，「  push:」，「    branches: [main]」，「  workflow_dispatch:」，「permissions:」，「  contents: read」，「  pages: write」，「  id-token: write」，「jobs:」，「  deploy:」，「    environment:」，「      name: github-pages」，「      url: ${{ steps.deployment.outputs.page_url }}」，「    runs-on: ubuntu-latest」，「    steps:」，「      - uses: actions/checkout@v4」，「      - name: Install Yanxu & Yanbao」，「        run: |」，「          curl -fsSL https://get.yanxu.dev | sh」，「          curl -fsSL https://get.yanxu.dev/yanbao | sh」，「          echo "$HOME/.local/bin" >> "$GITHUB_PATH"」，「      - name: Install yanjian CLI」，「        run: |」，「          git clone --depth 1 https://github.com/YanXuLang/yanxu-webblog.git /tmp/yanxu-webblog」，「          yanbao install -g /tmp/yanxu-webblog --name yanjian」，「      - name: Generate static blog」，「        run: yanjian generate --clean」，「      - uses: actions/configure-pages@v5」，「      - uses: actions/upload-pages-artifact@v3」，「        with:」，「          path: public」，「      - id: deployment」，「        uses: actions/deploy-pages@v4」】，「\n」） 加 「\n」）；
     写入文本文件（路径库.合并（目标目录，「.github/workflows/deploy-pages.yml」），部署模板）；
     归 {「目录」：目标目录，「站点名」：名称，「主题文件数」：已复制主题文件}；
 终

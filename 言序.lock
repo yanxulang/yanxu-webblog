@@ -1,5 +1,5 @@
 lock_version = 2
-manifest_checksum = "898aad272388f1687c9be4f063f5bd1e9947b37ed3349536ed481e5e3c185437"
+manifest_checksum = "cf8fcfa9917b01ad66f7164d8cacefb5d2ee8be5ea2c6f6fb9aec987d0818b51"
 target = "x86_64-unknown-linux-gnu"
 generator = "1.2.1"
 

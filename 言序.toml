@@ -1,10 +1,10 @@
 [包]
 格式 = 2
 名称 = "yanxu-webblog"
-版本 = "2.0.0"
+版本 = "2.1.0"
 言序 = ">=1.2.1"
 入口 = "src/主.yx"
-说明 = "言笺：纯言序静态博客系统（Markdown、双风格 Frontmatter、言标主题、搜索、RSS 与本地预览）"
+说明 = "言笺：纯言序静态博客系统（独立 CLI、Markdown、双风格 Frontmatter、言标主题、监听热重载、搜索与 RSS）"
 许可 = "MIT"
 作者 = ["言序团队"]
 
@@ -16,7 +16,7 @@ yanxu-web = { 源 = "https://get.yanxu.dev/packages/v1", 版 = "^1.1" }
 言时 = { 源 = "https://get.yanxu.dev/packages/v1", 版 = "^1.1" }
 
 [权限]
-文件 = ["."]
+文件 = ["*"]
 网络 = []
 TCP监听 = ["127.0.0.1", "::1", "localhost"]
 UDP绑定 = []
@@ -25,10 +25,11 @@ UDP绑定 = []
 原生扩展 = false
 
 [资源]
-目录 = ["themes", "source"]
+目录 = ["themes"]
 
 [导出]
 默认 = "src/引擎.yx"
 
 [构建]
 目标 = "字节码"
+最大步数 = 0
