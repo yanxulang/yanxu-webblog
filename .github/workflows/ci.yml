@@ -8,29 +8,68 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  verify:
+    name: 纯言序静态博客系统质量门禁
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
         with:
           repository: YanXuLang/yanxu
           path: .yanxu/toolchain
-          ref: 9fbd265b28187ef76e6d927cccc3fe7adef1248d # yanxu 1.1.21
-      - name: Build Yanxu 1.1.21
-        env:
-          YANXU_BUILD_SHA: 9fbd265b28187ef76e6d927cccc3fe7adef1248d
-        run: cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu
-      - name: Resolve, check, test and build
+          ref: v1.2.1
+      - name: 构建言序 1.2.1
+        shell: bash
+        run: |
+          YANXU_BUILD_SHA="$(git -C .yanxu/toolchain rev-parse HEAD)" \
+            cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu
+      - name: 校验清单、格式、类型与锁文件
         shell: bash
         run: |
           set -euo pipefail
           yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
           export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
           "$yanxu" 包 .
-          "$yanxu" 查 src/主.yx
-          "$yanxu" 查 tests/集成.yx
+          "$yanxu" 包 锁 .
+          while IFS= read -r file; do
+            "$yanxu" 格 "$file" | cmp - "$file"
+            "$yanxu" 查 "$file"
+          done < <(find src tests -type f -name '*.yx' | sort)
+      - name: 运行全部单元与端到端测试
+        shell: bash
+        run: |
+          set -euo pipefail
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
+          export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
           "$yanxu" 试 tests --并发 1 --超时 30000 --json > "$RUNNER_TEMP/tests.json"
-          jq -e '.summary.failed == 0 and .summary.timedOut == 0 and .summary.passed >= 1' "$RUNNER_TEMP/tests.json"
-          "$yanxu" 编 . --release -o "$RUNNER_TEMP/yanxu-webblog.yxb"
-          test -s "$RUNNER_TEMP/yanxu-webblog.yxb"
+          cat "$RUNNER_TEMP/tests.json"
+          jq -e '.summary.failed == 0 and .summary.timedOut == 0 and .summary.passed == 4' "$RUNNER_TEMP/tests.json"
+      - name: 构建 Release 字节码并验证端到端 CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
+          export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
+          "$yanxu" 编 . --release -o "$RUNNER_TEMP/yanjian.yxb"
+          test -s "$RUNNER_TEMP/yanjian.yxb"
+
+          "$yanxu" 行 "$RUNNER_TEMP/yanjian.yxb" -- list
+          "$yanxu" 行 "$RUNNER_TEMP/yanjian.yxb" -- generate --clean
+          for out in public/index.html public/page/2/index.html public/archives/index.html \
+            public/categories/index.html public/tags/index.html public/about/index.html \
+            public/404.html public/atom.xml public/sitemap.xml public/search.json \
+            public/api/posts.json public/api/posts.yj public/static/theme.css public/static/site.js; do
+            test -s "$out"
+          done
+
+          rm -rf .yanxu/e2e-site
+          "$yanxu" 行 "$RUNNER_TEMP/yanjian.yxb" -- init .yanxu/e2e-site --title "CI 验证博客"
+          "$yanxu" 行 "$RUNNER_TEMP/yanjian.yxb" -- new "CI 自动测试文" --site .yanxu/e2e-site --format yj
+          "$yanxu" 行 "$RUNNER_TEMP/yanjian.yxb" -- generate --site .yanxu/e2e-site --clean
+          test -s .yanxu/e2e-site/public/index.html
+          test -s .yanxu/e2e-site/public/atom.xml
+          test -s .yanxu/e2e-site/public/api/posts.yj
+          rm -rf .yanxu/e2e-site
+          "$yanxu" 行 "$RUNNER_TEMP/yanjian.yxb" -- clean
+          test ! -e public

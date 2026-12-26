@@ -1,4 +1,5 @@
-.DS_Store
-.yanxu/
 build/
-*.yx~
+public/
+.yanxu/
+*.yxb
+.DS_Store

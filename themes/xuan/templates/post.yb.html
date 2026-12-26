@@ -1,0 +1,67 @@
+{% 承 base.yb.html %}
+
+{% 块 主体 %}
+<article class="article-shell">
+  <header class="article-header">
+    <div class="article-eyebrow">
+      <a class="entry-category" href="{{ 文章.分类地址 }}">{{ 文章.分类 }}</a>
+      <span class="meta-dot" aria-hidden="true">·</span>
+      <time datetime="{{ 文章.RFC3339 }}">{{ 文章.日期 }}</time>
+      {% 若 文章.置顶 %}<span class="seal-tag seal-pinned">置顶</span>{% 终若 %}
+      {% 若 文章.草稿 %}<span class="seal-tag seal-draft">草稿</span>{% 终若 %}
+    </div>
+    <h1 class="article-title">{{ 文章.标题 }}</h1>
+    <p class="article-lead">{{ 文章.摘要 }}</p>
+    <div class="article-meta">
+      <span>作者：{{ 文章.作者 }}</span>
+      <span class="meta-dot" aria-hidden="true">·</span>
+      <span>约 {{ 文章.字数文 }} 字</span>
+      <span class="meta-dot" aria-hidden="true">·</span>
+      <span>预计阅读 {{ 文章.阅读分钟文 }} 分钟</span>
+      <span class="meta-dot" aria-hidden="true">·</span>
+      <span>头格式：{{ 文章.头格式 }}</span>
+    </div>
+    {% 若 文章.有标签 %}
+    <div class="article-tags">
+      {{ 文章.标签HTML }}
+    </div>
+    {% 终若 %}
+  </header>
+
+  <div class="article-layout{% 若 非 文章.有目录 %} is-single-col{% 终若 %}">
+    <div class="prose" id="article-prose">
+      {{ 文章.正文HTML }}
+    </div>
+
+    {% 若 文章.有目录 %}
+    <aside class="toc-rail" aria-label="文章目录">
+      <div class="toc-sticky">
+        <p class="toc-title">本文目录</p>
+        <nav class="toc-nav" id="toc-nav">
+          {{ 文章.目录HTML }}
+        </nav>
+      </div>
+    </aside>
+    {% 终若 %}
+  </div>
+
+  <nav class="post-neighbors" aria-label="相邻文章">
+    <div class="neighbor-slot">
+      {% 若 文章.有上一篇 %}
+      <a class="neighbor-link" href="{{ 文章.上一篇.地址 }}">
+        <span class="neighbor-label">← 上一篇</span>
+        <span class="neighbor-title">{{ 文章.上一篇.标题 }}</span>
+      </a>
+      {% 终若 %}
+    </div>
+    <div class="neighbor-slot neighbor-next">
+      {% 若 文章.有下一篇 %}
+      <a class="neighbor-link" href="{{ 文章.下一篇.地址 }}">
+        <span class="neighbor-label">下一篇 →</span>
+        <span class="neighbor-title">{{ 文章.下一篇.标题 }}</span>
+      </a>
+      {% 终若 %}
+    </div>
+  </nav>
+</article>
+{% 终块 %}

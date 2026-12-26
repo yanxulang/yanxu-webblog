@@ -1,0 +1,32 @@
+{% 承 base.yb.html %}
+
+{% 块 主体 %}
+<section class="taxonomy-shell">
+  <header class="section-header">
+    {% 若 非 是总览 %}
+    <p class="back-crumb"><a href="{{ 返回地址 }}">{{ 返回文字 }}</a></p>
+    {% 否则 %}
+    <p class="masthead-kicker">卷目索引</p>
+    {% 终若 %}
+    <h1 class="section-title">{{ 标题栏 }}</h1>
+    <p class="section-desc">{{ 副说明 }}</p>
+  </header>
+
+  {% 若 是总览 %}
+  <div class="taxonomy-index">
+    {% 逐 项 于 条目列 %}
+    <a class="taxonomy-tile" href="{{ 项.地址 }}">
+      <span class="taxonomy-name">{{ 项.名称 }}</span>
+      <span class="taxonomy-count">{{ 项.篇数文 }} 篇</span>
+    </a>
+    {% 终逐 %}
+  </div>
+  {% 否则 %}
+  <ol class="post-list">
+    {% 逐 篇 于 文章列 %}
+    {{ 篇.卡片HTML }}
+    {% 终逐 %}
+  </ol>
+  {% 终若 %}
+</section>
+{% 终块 %}

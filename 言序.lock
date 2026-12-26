@@ -1,11 +1,14 @@
 lock_version = 2
-manifest_checksum = "8467839aafce6f280d2137363773f929d73b4dc80a6b3ef93151508fb0047928"
+manifest_checksum = "898aad272388f1687c9be4f063f5bd1e9947b37ed3349536ed481e5e3c185437"
 target = "x86_64-unknown-linux-gnu"
-generator = "1.1.21"
+generator = "1.2.1"
 
 [root_dependencies]
-yanxu-web = "yanxu-web@1.0.1#30be1b212f39-3873bc842778ef26"
-"言据" = "言据@1.2.0#9f376cc5bbdb-def74ca3b32fd504"
+yanxu-web = "yanxu-web@1.1.1#13ebc62e2186-4024b6553e10067f"
+"言令" = "言令@1.1.0#13ebc62e2186-a351631e136b58b5"
+"言据" = "言据@1.2.0#13ebc62e2186-70a69bf58b01ff46"
+"言时" = "言时@1.1.0#13ebc62e2186-e81885d10d5384f6"
+"言章" = "言章@1.1.1#13ebc62e2186-0299db60463b306a"
 
 [root_dev_dependencies]
 
@@ -26,15 +29,14 @@ minimum_yanxu = ">=1.1.6"
 "默认" = "src/言序HTTP.yx"
 
 [[package]]
-id = "yanxu-web@1.0.1#30be1b212f39-3873bc842778ef26"
+id = "yanxu-web@1.1.1#13ebc62e2186-4024b6553e10067f"
 name = "yanxu-web"
-version = "1.0.1"
-source = "git:https://github.com/yanxulang/yanxu-web.git"
-revision = "7af6bb6cbd47cc29c7444aec2bac3d0914712bd2"
-checksum = "3873bc842778ef26014dd8e615cc58d837d659a71fad35ea22dba8063386ffef"
+version = "1.1.1"
+source = "registry:https://get.yanxu.dev/packages/v1"
+checksum = "4024b6553e10067f464b20a03a829a7ff10f3ec578c2b3229342df6c23dcec7c"
 entry = "src/言序Web.yx"
 target = "x86_64-unknown-linux-gnu"
-minimum_yanxu = ">=1.1.12"
+minimum_yanxu = ">=1.2.1"
 
 [package.dependencies]
 yanxu-http = "yanxu-http@1.0.0#17696d671b00-fb51be37d161486e"
@@ -46,6 +48,21 @@ yanxu-http = "yanxu-http@1.0.0#17696d671b00-fb51be37d161486e"
 "言标" = "src/言标.yx"
 "言访测试" = "src/言访测试.yx"
 "默认" = "src/言序Web.yx"
+
+[[package]]
+id = "言令@1.1.0#13ebc62e2186-a351631e136b58b5"
+name = "言令"
+version = "1.1.0"
+source = "registry:https://get.yanxu.dev/packages/v1"
+checksum = "a351631e136b58b5385326e91ddec5a39f54ee515c7cb3c03d63872f90e8326e"
+entry = "src/言令.yx"
+target = "x86_64-unknown-linux-gnu"
+minimum_yanxu = ">=1.2.1"
+
+[package.dependencies]
+
+[package.exports]
+"默认" = "src/言令.yx"
 
 [[package]]
 id = "言录@1.0.0#4aa44851d793-c54abeddd65b8ba4"
@@ -65,6 +82,21 @@ minimum_yanxu = ">=1.1.6"
 "默认" = "src/言录.yx"
 
 [[package]]
+id = "言据@1.2.0#13ebc62e2186-70a69bf58b01ff46"
+name = "言据"
+version = "1.2.0"
+source = "registry:https://get.yanxu.dev/packages/v1"
+checksum = "70a69bf58b01ff469857efb9451c6d4cba39cdb021009f75d4514b63a35d71c0"
+entry = "src/言据.yx"
+target = "x86_64-unknown-linux-gnu"
+minimum_yanxu = ">=1.1.6"
+
+[package.dependencies]
+
+[package.exports]
+"默认" = "src/言据.yx"
+
+[[package]]
 id = "言据@1.2.0#9f376cc5bbdb-def74ca3b32fd504"
 name = "言据"
 version = "1.2.0"
@@ -79,6 +111,37 @@ minimum_yanxu = ">=1.1.6"
 
 [package.exports]
 "默认" = "src/言据.yx"
+
+[[package]]
+id = "言时@1.1.0#13ebc62e2186-e81885d10d5384f6"
+name = "言时"
+version = "1.1.0"
+source = "registry:https://get.yanxu.dev/packages/v1"
+checksum = "e81885d10d5384f672a76f3fd563a8ce043c0a12446038530f353c00d266a3a5"
+entry = "src/言时.yx"
+target = "x86_64-unknown-linux-gnu"
+minimum_yanxu = ">=1.2.1"
+
+[package.dependencies]
+
+[package.exports]
+"默认" = "src/言时.yx"
+
+[[package]]
+id = "言章@1.1.1#13ebc62e2186-0299db60463b306a"
+name = "言章"
+version = "1.1.1"
+source = "registry:https://get.yanxu.dev/packages/v1"
+checksum = "0299db60463b306a9344caf274261cb7c5c2e7b9ed93253c346e0e49946b7d90"
+entry = "src/言章.yx"
+target = "x86_64-unknown-linux-gnu"
+minimum_yanxu = ">=1.2.1"
+
+[package.dependencies]
+"言页" = "言页@1.0.0#99332c12d990-c4335ec2dc93fb71"
+
+[package.exports]
+"默认" = "src/言章.yx"
 
 [[package]]
 id = "言访@1.0.0#15e56e584494-260517f98c8b7269"

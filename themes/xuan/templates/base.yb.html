@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="{{ 语言 }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ 完整标题 }}</title>
+<meta name="description" content="{{ 页面说明 }}">
+{{ 头部资源HTML }}
+</head>
+<body data-search-url="{{ 搜索索引地址 }}">
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="reading-thread" id="reading-progress" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="site-header-inner">
+      {{ 品牌HTML }}
+      <nav class="site-nav" aria-label="主导航">
+        {{ 导航HTML }}
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="action-btn search-trigger" id="search-open-btn" aria-label="打开站内搜索" title="搜索文章 (Ctrl+K)">
+          <span class="action-label">检索</span>
+          <kbd class="kbd-hint">⌘K</kbd>
+        </button>
+        <button type="button" class="action-btn theme-toggle" id="theme-toggle-btn" aria-label="切换昼夜墨色" title="切换宣纸 / 松烟">
+          <span class="theme-mark" id="theme-toggle-label">夜</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="site-main" id="main-content">
+    {% 块 主体 %}{% 终块 %}
+  </main>
+  <footer class="site-footer">
+    {{ 页脚HTML }}
+  </footer>
+  <div class="search-backdrop" id="search-modal" hidden role="dialog" aria-modal="true" aria-labelledby="search-dialog-title">
+    <div class="search-dialog">
+      <div class="search-head">
+        <label class="sr-only" for="search-input" id="search-dialog-title">搜索全站文章</label>
+        <input type="search" id="search-input" class="search-input" placeholder="输入关键词搜索标题、标签、分类或正文…" autocomplete="off" spellcheck="false">
+        <button type="button" class="search-close" id="search-close-btn" aria-label="关闭搜索">ESC</button>
+      </div>
+      <div class="search-status" id="search-status">输入关键词即时检索本地静态索引</div>
+      <ul class="search-results" id="search-results" role="listbox"></ul>
+    </div>
+  </div>
+  <script src="{{ 脚本地址 }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+{% 承 base.yb.html %}
+
+{% 块 主体 %}
+<section class="masthead">
+  <div class="masthead-copy">
+    <p class="masthead-kicker">言序纯静态博客 · 第 {{ 当前页 }} / {{ 总页数 }} 卷</p>
+    <h1 class="masthead-title">{{ 站点名 }}</h1>
+    <p class="masthead-desc">{{ 站点说明 }}</p>
+  </div>
+  <dl class="masthead-ledger" aria-label="站点统计">
+    <div class="ledger-item">
+      <dt>文稿</dt>
+      <dd>{{ 文章总数文 }}</dd>
+    </div>
+    <div class="ledger-item">
+      <dt>分类</dt>
+      <dd>{{ 分类总数文 }}</dd>
+    </div>
+    <div class="ledger-item">
+      <dt>标签</dt>
+      <dd>{{ 标签总数文 }}</dd>
+    </div>
+  </dl>
+</section>
+
+<div class="editorial-grid">
+  <section class="post-stream" aria-label="最新文章">
+    <ol class="post-list">
+      {% 逐 篇 于 文章列 %}
+      {{ 篇.卡片HTML }}
+      {% 终逐 %}
+    </ol>
+
+    {% 若 有多页 %}
+    <nav class="pagination" aria-label="文章分页">
+      <div class="pagination-edge">
+        {% 若 有上一页 %}
+        <a class="page-btn" href="{{ 上一页地址 }}">← 上一页</a>
+        {% 否则 %}
+        <span class="page-btn is-disabled">← 上一页</span>
+        {% 终若 %}
+      </div>
+      <div class="pagination-numbers">
+        {% 逐 页 于 页码列 %}
+        {% 若 页.当前 %}
+        <span class="page-num is-current" aria-current="page">{{ 页.页号 }}</span>
+        {% 否则 %}
+        <a class="page-num" href="{{ 页.地址 }}">{{ 页.页号 }}</a>
+        {% 终若 %}
+        {% 终逐 %}
+      </div>
+      <div class="pagination-edge">
+        {% 若 有下一页 %}
+        <a class="page-btn" href="{{ 下一页地址 }}">下一页 →</a>
+        {% 否则 %}
+        <span class="page-btn is-disabled">下一页 →</span>
+        {% 终若 %}
+      </div>
+    </nav>
+    {% 终若 %}
+  </section>
+
+  <aside class="editorial-rail" aria-label="分类与标签索引">
+    <section class="rail-section">
+      <div class="rail-head">
+        <h2>主题分类</h2>
+        <a href="{{ 分类总览地址 }}">全部</a>
+      </div>
+      <ul class="rail-cat-list">
+        {{ 侧栏分类HTML }}
+      </ul>
+    </section>
+
+    <section class="rail-section">
+      <div class="rail-head">
+        <h2>标签索引</h2>
+        <a href="{{ 标签总览地址 }}">全部</a>
+      </div>
+      <div class="rail-tag-cloud">
+        {{ 侧栏标签HTML }}
+      </div>
+    </section>
+
+    <section class="rail-section rail-colophon">
+      <div class="rail-head">
+        <h2>开放订阅与接口</h2>
+      </div>
+      <p class="rail-text">全站由纯言序 <code>yanxu-webblog</code> 静态构建，不依赖数据库与运行时，可直接托管至 GitHub Pages 或 Cloudflare Pages。</p>
+      <div class="rail-links">
+        <a href="{{ 订阅地址 }}">Atom 1.0</a>
+        <a href="{{ JSON接口地址 }}">posts.json</a>
+        <a href="{{ 言据接口地址 }}">posts.yj</a>
+      </div>
+    </section>
+  </aside>
+</div>
+{% 终块 %}

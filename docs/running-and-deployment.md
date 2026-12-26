@@ -1,35 +1,50 @@
-# 言枢博客运行与部署
+# 本地预览、编译与静态部署说明
 
-## 本地运行
-
-```sh
-yanbao install --manifest-path yanxu-webblog
-yanbao run --manifest-path yanxu-webblog
-```
-
-默认监听`127.0.0.1:8787`。可在清单允许范围内设置：
+## 1. 本地静态构建与预览
 
 ```sh
-YANXU_WEBBLOG_ADDR=127.0.0.1:9000 yanbao run --manifest-path yanxu-webblog
+# 清空并全量生成静态站点到 public/
+yanxu src/主.yx -- generate --clean
+
+# 包含草稿箱一并生成
+yanxu src/主.yx -- generate --clean --drafts
+
+# 输出到自定义目录
+yanxu src/主.yx -- generate --output /tmp/my-site --clean
+
+# 自动构建并启动本地预览（默认 127.0.0.1:8787）
+yanxu src/主.yx -- server
+
+# 跳过重构建，直接预览现有 public/，并指定监听地址
+yanxu src/主.yx -- server --no-build --addr 127.0.0.1:4177
 ```
 
-## 检查与测试
+预览服务器默认启用 `yanxu-web` 安全首部中间件（含 `X-Content-Type-Options: nosniff`、`Referrer-Policy: same-origin` 与严格 CSP `default-src 'self'`），并对百分号编码路径执行严格目录穿越拦截。
+
+## 2. 编译为独立字节码（`.yxb`）
 
 ```sh
-yanxu 查 yanxu-webblog/src/主.yx
-yanxu 试 yanxu-webblog/tests --并发 1 --json
+yanxu 编 . --release -o build/yanjian.yxb
+yanxu 行 build/yanjian.yxb -- generate --clean
+yanxu 行 build/yanjian.yxb -- server --no-build
 ```
 
-并发设为 1 是为了避免多个测试进程同时检出共享 Git 包缓存；应用行为本身由无端口客户端快速验证。真实连接可用`yanbao run --manifest-path yanxu-webblog -- --once`进行一次请求冒烟测试。
+## 3. 部署到 GitHub Pages
 
-## 生产边界
+仓库内置 [`.github/workflows/deploy-pages.yml`](../.github/workflows/deploy-pages.yml)，执行 `init` 创建的新博客也会自动携带该工作流。只需在 GitHub 仓库的 **Settings → Pages → Build and deployment** 中选择 **GitHub Actions**，推送到 `main`（或手动触发 `workflow_dispatch`）即可自动构建并发布 `public/`。
 
-当前开发服务器串行处理 HTTP/1.1，每连接只读取一个请求并发送`Connection: close`。它没有 TLS、并发工作池、长连接、流式请求、可信代理、速率限制、结构化日志、指标、优雅关闭或会话存储。
+## 4. 部署到 Cloudflare Pages / Netlify / Nginx
 
-默认 CSP、`nosniff`、同源 referrer policy、模板自动转义和目录穿越防护只是应用安全基线。身份、授权、CSRF、输入校验、密码与密钥、备份和运维仍由生产系统负责。
+- **Cloudflare Pages / Netlify**：构建命令填写 `yanxu 包 锁 . && yanxu src/主.yx -- generate --clean`，输出目录填写 `public`。
+- **Nginx**：将生成的 `public/` 同步至站点根目录，并配置 `error_page 404 /404.html;` 即可享受完整自定义 404 与原生静态缓存性能。
 
-受控演示至少应绑定回环地址，由成熟反向代理终止 HTTPS、施加超时与请求大小限制、清理转发首部，并将进程放入受限账户或容器。
+## 5. 命令行速查
 
-## 静态与模板文件
-
-模板在每次请求时从`templates/`读取，静态文件默认`Cache-Control: no-cache`，都以开发反馈速度为目标。生产部署应预编译或缓存模板，并让带内容摘要的静态资产由代理、CDN 或对象存储提供。
+| 命令 | 别名 / 中文 | 常用选项 |
+| --- | --- | --- |
+| `init <目录>` | `初始化` | `--title <名称>` |
+| `new <标题>` | `n` / `写文` | `--site` `--slug` `--category` `--tags` `--format yaml\|yj` `--draft` `--page` |
+| `generate` | `g` / `生成` | `--site` `--output` `--drafts` `--clean` |
+| `server` | `s` / `预览` | `--site` `--addr` `--drafts` `--no-build` `--once` |
+| `list` | `ls` / `列表` | `--site` `--drafts` |
+| `clean` | `清理` | `--site` `--output` |
