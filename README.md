@@ -1,100 +1,81 @@
-# yanxu-webblog：言枢博客
+# 言笺（yanxu-webblog 2.0）
 
 [![CI](https://github.com/yanxulang/yanxu-webblog/actions/workflows/ci.yml/badge.svg)](https://github.com/yanxulang/yanxu-webblog/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![言序](https://img.shields.io/badge/言序-1.2.1%2B-b83222)](https://yanxu.dev)
+[![许可](https://img.shields.io/badge/许可-MIT-1d6859)](LICENSE)
 
-这是言枢 1.0 与言标的完整参考项目。它展示配置化应用、命名路由、反向 URL、路由组、模板继承、自动转义、自定义 404、JSON/言据 API、静态文件和无端口集成测试。
+**言笺（`yanxu-webblog`）** 是一套 100% 由纯言序语言编写的静态博客系统，对标 Hexo 的写作与构建工作流：用 Markdown 与言据写作，一条命令输出纯净的 `public/` 静态目录，可直接托管到 GitHub Pages、Cloudflare Pages 或任意 Nginx 服务器，零数据库与线上运行时依赖；同时自带本地静态预览服务器，写完即看。
 
-在自己的项目中使用言枢，只需：
+## 核心特性
 
-```sh
-yanbao add web --version '^1.0'
-```
+- **Hexo 风格中英文双语 CLI**：支持 `init` / `初始化`、`new` / `n` / `写文`、`generate` / `g` / `生成`、`server` / `s` / `预览`、`clean` / `清理`、`list` / `ls` / `列表`。
+- **双风格前置信息（Frontmatter）**：在同一博客内自由混用传统 YAML（`---`）与原生言据（`+++` `据【...】`），字段自动支持中英文别名。
+- **完整静态博客产物**：
+  - 首页自动分页（`/` 与 `/page/N/`）、置顶排序、草稿箱隔离（`source/_drafts/` 与 `--drafts`）
+  - 文章详情页（安全 Markdown 渲染、自动提取层级目录 TOC、字数与阅读时间、上下篇导航）
+  - 按年归档卷帙（`/archives/`）、分类（`/categories/`）、标签（`/tags/`）、独立页面（`source/<页名>/index.md`）与自定义 `404.html`
+  - 开放订阅与索引：`atom.xml`（Atom 1.0）、`sitemap.xml`、`search.json`、`api/posts.json`、`api/posts.yj`
+- **可切换主题体系**：默认内置「宣纸・朱印」主题（`themes/xuan/`），支持宣纸昼色 / 松烟暗色切换、顶部朱砂阅读进度线、粘性目录、代码块一键复制、`Ctrl+K` 站内即时搜索与 `390px` 移动端适配，零外部 CDN 依赖。
+- **官方包仓驱动**：依赖全部来自 `https://get.yanxu.dev/packages/v1`（`yanxu-web`、`言章`、`言据`、`言令`、`言时`），支持编译为单个 `.yxb` 字节码运行。
 
-## 运行
+## 快速开始
 
-```sh
-git clone https://github.com/yanxulang/yanxu-webblog.git
-yanbao install --manifest-path yanxu-webblog
-yanbao run --manifest-path yanxu-webblog
-```
-
-项目固定依赖已发布的言枢 `v1.0.1`（`^1.0`）与言据 `v1.2.0`（`^1.2`），`言序.lock` 固定经过验证的精确修订；普通克隆后即可由言序/言包复现依赖。
-
-默认地址为[http://127.0.0.1:8787](http://127.0.0.1:8787)。可用清单允许的环境变量调整地址：
-
-```sh
-YANXU_WEBBLOG_ADDR=127.0.0.1:9000 yanbao run --manifest-path yanxu-webblog
-```
-
-自动化真实连接可使用一次请求模式：
+确保已安装言序 `>=1.2.1`（及可选官方包工具 `yanbao`）：
 
 ```sh
-yanbao run --manifest-path yanxu-webblog -- --once
+# 1. 拉取并校验官方包仓锁依赖
+yanxu 包 锁 .
+
+# 2. 查看当前文章列表（加 --drafts 包含草稿箱）
+yanxu src/主.yx -- list
+
+# 3. 新建一篇文章（默认 YAML 头；加 --format yj 使用言据头；加 --draft 写入草稿箱）
+yanxu src/主.yx -- new "冬夜读源码" --category "随笔" --tags "言序,架构"
+
+# 4. 生成全站纯静态产物到 public/
+yanxu src/主.yx -- generate --clean
+
+# 5. 启动本地静态预览服务（默认 http://127.0.0.1:8787）
+yanxu src/主.yx -- server
 ```
 
-## 项目结构
+如果已安装 `yanbao`，可将 `yanxu src/主.yx --` 替换为 `yanbao run --`。
+
+初始化一座独立新博客：
+
+```sh
+yanxu src/主.yx -- init ./my-blog --title "青灯札记"
+yanxu src/主.yx -- generate --site ./my-blog --clean
+yanxu src/主.yx -- server --site ./my-blog --no-build
+```
+
+## 目录一览
 
 ```text
-src/
-├── 主.yx       # 配置地址、项目路径与开发服务器
-├── 应用.yx     # 言枢配置、处理器、命名路由组与错误边界
-├── 页面.yx     # 言标模板上下文与反向 URL
-└── 数据.yx     # 示例领域数据
-templates/
-├── base.yb.html
-├── home.yb.html
-├── post.yb.html
-├── 404.yb.html
-└── partials/   # head、header、footer
-static/app.css
-tests/集成.yx
+yanxu-webblog/
+├── 言序.toml / 言序.lock            # 官方包仓依赖清单与锁文件
+├── 博客.yj                          # 站点言据配置（站名、基路径、主题、分页、导航）
+├── source/
+│   ├── _posts/*.md                  # 正式文章（支持 YAML --- 与言据 +++ 头）
+│   ├── _drafts/*.md                 # 草稿箱（仅 --drafts 时输出）
+│   ├── about/index.md               # 独立页面示例 → /about/
+│   └── assets/                      # 站点自定义静态资源 → public/assets/
+├── themes/
+│   └── xuan/                        # 默认「宣纸・朱印」主题（可复制并切换）
+├── src/                             # 11 个多文件面向对象核心模块
+├── tests/                           # 单元、脚手架/主题切换与端到端集成测试
+└── .github/workflows/
+    ├── ci.yml                       # 言序 1.2.1 全量测试与构建门禁
+    └── deploy-pages.yml             # GitHub Pages 一键发布模板
 ```
 
-推荐阅读顺序是`数据.yx → 页面.yx → templates/ → 应用.yx → 主.yx → tests/集成.yx`。
+## 常用文档
 
-## 路由
+- [写作与主题定制教程](docs/tutorial.md)
+- [多文件模块与引擎架构](docs/project-structure.md)
+- [静态部署与预览服务说明](docs/running-and-deployment.md)
+- [版本更新记录](CHANGELOG.md)
 
-| 方法 | 路径 | 名称 | 响应 |
-| --- | --- | --- | --- |
-| GET | `/` | `首页` | 言标首页 |
-| GET | `/posts/:id` | `文章详情` | 言标文章页或 404 |
-| GET | `/api/posts` | `api:文章列表` | JSON |
-| GET | `/api/posts.yj` | `api:文章言据` | 言据 |
-| GET | `/health` | `健康` | 纯文字 |
-| GET | `/static/*path` | — | 静态文件 |
+## 许可证
 
-页面数据层通过`上下文.反向`生成链接，不把业务路由重复写进模板。
-
-## 言标用法
-
-子页面继承`base.yb.html`并覆盖`主体`块：
-
-```html
-{% 承 base.yb.html %}
-{% 块 主体 %}
-  {% 逐 文章 于 文章列 %}
-    <a href="{{ 文章.url }}">{{ 文章.title }}</a>
-  {% 终逐 %}
-{% 终块 %}
-```
-
-文章正文中的`<标签>`由普通插值输出为`&lt;标签&gt;`。项目没有动态可信 HTML 使用点；页脚版权符号直接写在静态模板源码中。
-
-## 验收
-
-从言序总工作区根目录运行：
-
-```sh
-YANXU_BIN=yanxu-language-new/target/debug/yanxu yanbao/yanbao install --manifest-path yanxu-webblog
-yanxu-language-new/target/debug/yanxu 查 yanxu-webblog/src/主.yx
-yanxu-language-new/target/debug/yanxu 试 yanxu-webblog/tests --并发 1 --json
-```
-
-测试使用`言枢.测试客户端`覆盖页面、API、中间件、404/405、静态文件与目录穿越；它不占用 TCP 端口。
-
-## 部署边界
-
-言枢开发服务器仍为串行 HTTP/1.1、一连接一请求模型。默认安全首部和静态路径防护不是生产认证；TLS、并发、速率限制、认证授权、CSRF、日志、指标和优雅关闭仍需独立实现或由成熟前置系统承担。
-
-详细说明见[教程](docs/tutorial.md)、[项目结构](docs/project-structure.md)和[运行与部署](docs/running-and-deployment.md)。当前版本为`1.0.0`；清单格式 2 将`templates`与`static`声明为 YXB 资源。
+本项目采用 [MIT License](LICENSE)。

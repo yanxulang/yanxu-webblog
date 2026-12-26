@@ -1,0 +1,32 @@
+{% 承 base.yb.html %}
+
+{% 块 主体 %}
+<section class="archive-shell">
+  <header class="section-header">
+    <p class="masthead-kicker">编年卷帙</p>
+    <h1 class="section-title">文章归档</h1>
+    <p class="section-desc">按年份倒序整理全站 {{ 文章总数文 }} 篇文稿。</p>
+  </header>
+
+  <div class="archive-years">
+    {% 逐 组 于 归档列 %}
+    <section class="archive-year-group">
+      <div class="year-heading">
+        <h2>{{ 组.年份 }}</h2>
+        <span class="year-count">{{ 组.篇数文 }} 篇</span>
+      </div>
+      <ol class="archive-list">
+        {% 逐 篇 于 组.文章列 %}
+        <li class="archive-row">
+          <time class="archive-date" datetime="{{ 篇.RFC3339 }}">{{ 篇.日期 }}</time>
+          <a class="archive-title" href="{{ 篇.地址 }}">{{ 篇.标题 }}</a>
+          <span class="archive-leader" aria-hidden="true"></span>
+          <a class="archive-cat" href="{{ 篇.分类地址 }}">{{ 篇.分类 }}</a>
+        </li>
+        {% 终逐 %}
+      </ol>
+    </section>
+    {% 终逐 %}
+  </div>
+</section>
+{% 终块 %}

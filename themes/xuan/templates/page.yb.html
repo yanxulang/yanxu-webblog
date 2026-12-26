@@ -1,0 +1,16 @@
+{% 承 base.yb.html %}
+
+{% 块 主体 %}
+<article class="article-shell page-shell">
+  <header class="article-header">
+    <p class="masthead-kicker">独立页面</p>
+    <h1 class="article-title">{{ 页面.标题 }}</h1>
+    {% 若 页面.有摘要 %}
+    <p class="article-lead">{{ 页面.摘要 }}</p>
+    {% 终若 %}
+  </header>
+  <div class="prose">
+    {{ 页面.正文HTML }}
+  </div>
+</article>
+{% 终块 %}
