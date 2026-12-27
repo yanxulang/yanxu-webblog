@@ -14,21 +14,28 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
-        with:
-          repository: YanXuLang/yanxu
-          path: .yanxu/toolchain
-          ref: main
-      - name: 构建言序与精简独立运行时（yanxu + yanxu-runtime）
+      - name: 下载并校验官方言序 v1.3.0 发行版（yanxu + yanxu-runtime）
         shell: bash
         run: |
-          YANXU_BUILD_SHA="$(git -C .yanxu/toolchain rev-parse HEAD)" \
-            cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu --bin yanxu-runtime
+          set -euo pipefail
+          version="v1.3.0"
+          target="x86_64-unknown-linux-gnu"
+          base="https://github.com/YanXuLang/yanxu/releases/download/${version}"
+          toolchain="$RUNNER_TEMP/yanxu-toolchain"
+          rm -rf "$toolchain"
+          mkdir -p "$toolchain"
+          curl -fsSL "$base/yanxu-${target}.tar.gz" -o "$toolchain/yanxu-${target}.tar.gz"
+          curl -fsSL "$base/yanxu-${target}.sha256" -o "$toolchain/yanxu-${target}.sha256"
+          (cd "$toolchain" && sha256sum -c "yanxu-${target}.sha256")
+          tar -xzf "$toolchain/yanxu-${target}.tar.gz" -C "$toolchain"
+          test -x "$toolchain/yanxu"
+          test -x "$toolchain/yanxu-runtime"
+          "$toolchain/yanxu" --version
       - name: 校验清单、格式、类型与锁文件
         shell: bash
         run: |
           set -euo pipefail
-          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
+          yanxu="$RUNNER_TEMP/yanxu-toolchain/yanxu"
           export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
           "$yanxu" 包 .
           "$yanxu" 包 锁 .
@@ -40,7 +47,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
+          yanxu="$RUNNER_TEMP/yanxu-toolchain/yanxu"
           export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
           "$yanxu" 试 tests --并发 1 --超时 30000 --json > "$RUNNER_TEMP/tests.json"
           cat "$RUNNER_TEMP/tests.json"
@@ -49,7 +56,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
+          yanxu="$RUNNER_TEMP/yanxu-toolchain/yanxu"
           export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
           yanjian="$RUNNER_TEMP/bin/yanjian"
           "$yanxu" 编 . --release --standalone -o "$yanjian"
