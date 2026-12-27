@@ -1,7 +1,7 @@
 lock_version = 2
-manifest_checksum = "cf8fcfa9917b01ad66f7164d8cacefb5d2ee8be5ea2c6f6fb9aec987d0818b51"
+manifest_checksum = "1a992012906125421099e8804247e34a69340a2fdfa107443969a225cb845cb5"
 target = "x86_64-unknown-linux-gnu"
-generator = "1.2.1"
+generator = "1.3.0"
 
 [root_dependencies]
 yanxu-web = "yanxu-web@1.1.1#13ebc62e2186-4024b6553e10067f"
