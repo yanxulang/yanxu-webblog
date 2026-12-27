@@ -38,24 +38,40 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
-        with:
-          repository: YanXuLang/yanxu
-          path: .yanxu/toolchain
-          ref: main
-      - name: 构建言序与精简运行时
+      - name: 下载并校验官方言序 v1.3.0 发行版（yanxu + yanxu-runtime）
         shell: bash
         run: |
           set -euo pipefail
-          YANXU_BUILD_SHA="$(git -C .yanxu/toolchain rev-parse HEAD)" \
-            cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu --bin yanxu-runtime
+          version="v1.3.0"
+          target="${{ matrix.target }}"
+          ext="${{ matrix.archive }}"
+          base="https://github.com/YanXuLang/yanxu/releases/download/${version}"
+          toolchain="$RUNNER_TEMP/yanxu-toolchain"
+          rm -rf "$toolchain"
+          mkdir -p "$toolchain"
+          asset="yanxu-${target}.${ext}"
+          curl -fsSL "$base/$asset" -o "$toolchain/$asset"
+          curl -fsSL "$base/yanxu-${target}.sha256" -o "$toolchain/yanxu-${target}.sha256"
+          if command -v sha256sum >/dev/null 2>&1; then
+            (cd "$toolchain" && sha256sum -c "yanxu-${target}.sha256")
+          else
+            (cd "$toolchain" && shasum -a 256 -c "yanxu-${target}.sha256")
+          fi
+          if [[ "$ext" == "tar.gz" ]]; then
+            tar -xzf "$toolchain/$asset" -C "$toolchain"
+          else
+            win_asset="$(cygpath -w "$toolchain/$asset")"
+            win_dest="$(cygpath -w "$toolchain")"
+            powershell -NoProfile -Command "Expand-Archive -Path '$win_asset' -DestinationPath '$win_dest' -Force"
+          fi
       - name: 编译独立 yanjian 并打包校验
         shell: bash
         run: |
           set -euo pipefail
           suffix=""
           if [[ "$RUNNER_OS" == "Windows" ]]; then suffix=".exe"; fi
-          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu$suffix"
+          yanxu="$RUNNER_TEMP/yanxu-toolchain/yanxu$suffix"
+          test -f "$RUNNER_TEMP/yanxu-toolchain/yanxu-runtime$suffix"
           export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
           "$yanxu" 包 锁 .
 
