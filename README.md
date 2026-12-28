@@ -1,7 +1,7 @@
-# 言笺（yanxu-webblog 2.1）
+# 言笺（yanxu-webblog 3.0）
 
 [![CI](https://github.com/yanxulang/yanxu-webblog/actions/workflows/ci.yml/badge.svg)](https://github.com/yanxulang/yanxu-webblog/actions/workflows/ci.yml)
-[![言序](https://img.shields.io/badge/言序-1.2.1%2B-b83222)](https://yanxu.dev)
+[![言序](https://img.shields.io/badge/言序-2.0.0%2B-b83222)](https://yanxu.dev)
 [![许可](https://img.shields.io/badge/许可-MIT-1d6859)](LICENSE)
 
 **言笺（`yanxu-webblog`）** 是一套 100% 由纯言序语言编写的独立命令行静态博客系统（`yanjian`），对标 Hexo / Hugo 的完整写作与构建体验：用 Markdown 与言据写作，可编译为单个零外部运行时依赖的独立可执行命令 `yanjian`（内嵌「宣纸・朱印」默认主题），在电脑任意目录一键 `yanjian init`、`yanjian new`、`yanjian generate`、`yanjian server --watch` 热重载预览，并输出纯净的 `public/` 静态目录部署到 GitHub Pages、Cloudflare Pages 或任意 Nginx 服务器。
